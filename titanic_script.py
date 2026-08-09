@@ -753,6 +753,52 @@ plt.xlabel('Fare')
 plt.ylabel('Frequency')
 plt.title("Ticket's fare histogram")
 
+# There are no missing values but we have at least one observation with a Fare
+# of zero  which we could consider as missing, since no fare should be zero, 
+# except for the crew members.
+
+len(train_ds.loc[train_ds["Fare"] == 0]["Fare"])
+
+zero_fare_loc = (train_ds.iloc[train_ds["Fare"] == 0].index)
+train_ds.iloc[zero_fare_loc[0]]
+train_ds.iloc[zero_fare_loc[1]]
+
+# Let's print all the classes for the passangers without fare, so we can see
+# if there is a bias towards some concrete class.
+train_ds.iloc[zero_fare_loc]["Pclass"].value_counts()
+
+# Let's do the dame with survived
+train_ds.iloc[zero_fare_loc]["Survived"].value_counts()
+
+# It maintains the general proportion? Check it.
+train_ds["Survived"].value_counts()
+
+# General proportion
+100*train_ds["Survived"].value_counts()/train_ds["Survived"].value_counts().sum()
+
+100*train_ds.iloc[zero_fare_loc]["Survived"].value_counts()/train_ds.iloc[zero_fare_loc]["Survived"].value_counts().sum()
+
+
+# Convert the 15 observations to nan.
+train_ds.loc[zero_fare_loc, "Fare"] = np.nan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
