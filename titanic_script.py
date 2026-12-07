@@ -782,18 +782,83 @@ train_ds["Survived"].value_counts()
 # Convert the 15 observations to nan.
 train_ds.loc[zero_fare_loc, "Fare"] = np.nan
 
+# Column 11: Cabin
+
+train_ds["Cabin"].head()
+train_ds["Cabin"].value_counts()
+train_ds["Cabin"].value_counts(dropna = False)
+
+len(train_ds["Cabin"].unique())
+# 148 unique values
+
+# How many different letters there are? Could be each letter be associated with
+# a different zone in the boat? How many numbers has each letter?
+
+train_ds.loc[train_ds["Cabin"].isnull() == True, "Cabin"].index
+len(train_ds.loc[train_ds["Cabin"].isnull() == True, "Cabin"].index)
+# 687 observations have a null value for this variable.
+
+# To being able to explore the content of the variable with head, let's store
+# in a variable the indexes of the observations that are not null.
+
+# indexes without nulls
+not_null_index = train_ds.loc[train_ds["Cabin"].isnull() == False, "Cabin"].index
+
+train_ds.iloc[not_null_index]["Cabin"].head(25)
+
+# So the first thing we can see is that there are observations with more than obe
+# code associated, and that even more, there are observations with cabin codes
+# that beguin with different letters which is going to complicate more to compile
+# only the letters.
+# Let's explore how to do this
+train_ds.iloc[27]["Cabin"]
+len(train_ds.iloc[27]["Cabin"])
+train_ds.iloc[27]["Cabin"].split(" ")
+
+# So split could help to get all the letters from the cabins codes.
+
+# The next line of code would give us the letter of the cabin's code after
+# using split()
+
+train_ds.iloc[1]["Cabin"].split(" ")[0][0]
+
+# So now let's go with a loop
+cabin_letters = []
+for i in not_null_index[0:10:1]:
+    splitted = train_ds.iloc[i]["Cabin"].split(" ")
+    if (len(splitted) > 1):
+        print(len(splitted), splitted)
+        for j in range(0, len(splitted)):
+            print(splitted[j], splitted[j][0])
+            cabin_letters.append(splitted[j][0])
+    else:
+        print(splitted[0][0])
+        cabin_letters.append(splitted[0][0])
+
+# We now should have 12 letters in cabin letters
+len(cabin_letters)
+
+# Let's go now with the full version
+cabin_letters = []
+for i in not_null_index:
+    splitted = train_ds.iloc[i]["Cabin"].split(" ")
+    if (len(splitted) > 1):
+        for j in range(0, len(splitted)):
+            cabin_letters.append(splitted[j][0])
+    else:
+        cabin_letters.append(splitted[0][0])
 
 
+pd.DataFrame({"letter" : cabin_letters}).value_counts()
 
+# For each letter, how many different numbers are?
+# For knowing this, let's store all the different numbers associated to each
+# one of the letters.
+ 
+# We will need an object which stores an array of numbers for each one of the letters
 
-
-
-
-
-
-
-
-
+test = {"A" : [], "B" : [], "C" : []}
+test["A"].append(71)
 
 
 
