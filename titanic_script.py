@@ -860,6 +860,111 @@ pd.DataFrame({"letter" : cabin_letters}).value_counts()
 test = {"A" : [], "B" : [], "C" : []}
 test["A"].append(71)
 
+# This variable will store all the indexes with codes that contain a given letter
+
+# First let's store all the cabin codes in an single dimension array 
+cabins_raw = []
+for i in not_null_index:
+    splitted = train_ds.iloc[i]["Cabin"].split(" ")
+    if (len(splitted) > 1):
+        for j in range(0, len(splitted)):
+            cabins_raw.append(splitted[j])
+    else:
+        cabins_raw.append(splitted[0])
+
+
+unique_letters = pd.DataFrame({"letter" : cabin_letters}).value_counts().index
+letters_dict = {}
+for i in unique_letters:
+    letters_dict[i[0]] = []
+
+# Once we have the dictionary object to store the digits let's go over the 
+# cabins_raw list and process them
+for i in cabins_raw:
+    # Some of the observations only have a letter without numbers,
+    # with this line we aboid possible troubles with them.
+    if (len(i) > 1):
+        letters_dict[i[0]].append(i[1:len(i)])
+        
+
+# Let's remember the keys of the dictionary
+for key in letters_dict:
+    print(key)
+
+
+# FIrst let's explore the lengths for all the keys
+for key in letters_dict:
+    print(key, len(letters_dict[key]))
+    
+# All are unique values for each letter?
+pd.DataFrame(letters_dict["C"]).value_counts()
+len(pd.DataFrame({"one" : letters_dict["C"]})["one"].unique())
+len(pd.DataFrame(letters_dict["C"]).value_counts().index)
+
+
+# For each leter let's see the maximum number of repetitions of each digit
+for key in letters_dict:
+    print(key, pd.DataFrame(letters_dict[key]).value_counts().head(1))
+
+
+# Searching for information online, we discover that the letters represent the
+# deck in which each cabin was located.
+#
+# Let's then change all the null values to a new category "U" from unkown.
+
+null_indexes = train_ds.loc[train_ds["Cabin"].isnull() == True, "Cabin"].index
+
+# We need to create a new variable that stores only the first letter of each
+# cabin and a U for the unknon observations
+#
+# Before attemting this, let's check if when splitted variable had a length 
+# bigger than one, in all the cases the observations had the same letter
+for i in not_null_index:
+    splitted = train_ds.iloc[i]["Cabin"].split(" ")
+    if (len(splitted) > 1):
+        print(splitted)
+
+
+# When an observation contains more than one cabin number let's only take the 
+# first letter.
+new_variable = []
+# Let's start making all the observations unknown
+for i in range(0, len(train_ds)):
+    new_variable.append('U')
+    
+for i in not_null_index:
+    splitted = train_ds.iloc[i]["Cabin"]
+    if len(splitted) > 1:
+        new_variable[i] = splitted[0][0]
+    else:
+        new_variable[i] = splitted[0]
+
+
+# Lastly let's add the variable to the dataset
+train_ds["cabin_deck"] = new_variable
+
+
+# Column 12: Embarked
+
+train_ds["Embarked"].head()
+train_ds["Embarked"].unique()
+train_ds["Embarked"].value_counts(dropna = False)
+
+# Searching online it's well known that both missing embarked at Southampton
+# S : Southampton (England)
+# C : Cherbourg (France)
+# Q : Queenstown (Ireland)
+
+
+
+
+
+
+
+
+
+
+
 
 
 
